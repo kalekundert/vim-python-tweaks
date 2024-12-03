@@ -7,6 +7,11 @@ syntax clear pythonFunction
 " Allow unicode characters in function names.
 syntax match pythonFunction	"[A-Za-z_\u0100-\uFFFF][0-9A-Za-z_\u0100-\uFFFF]*" display contained
 
+" Be more careful about highlighting 'case' and 'match'
+syntax clear pythonConditional
+syntax keyword pythonConditional	elif else if
+syntax match pythonConditional '^\s*\zs\(match\|case\)\ze.*:'
+
 " Clear out the default string patterns.
 syntax clear pythonString
 
