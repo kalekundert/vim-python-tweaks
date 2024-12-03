@@ -1,6 +1,12 @@
 " Highlight some special values.
 syntax keyword pythonConstant True False None
 
+" Clear out the default function pattern.
+syntax clear pythonFunction
+
+" Allow unicode characters in function names.
+syntax match pythonFunction	"[A-Za-z_\u0100-\uFFFF][0-9A-Za-z_\u0100-\uFFFF]*" display contained
+
 " Clear out the default string patterns.
 syntax clear pythonString
 
