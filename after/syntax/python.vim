@@ -27,6 +27,8 @@ syntax region pythonVerbatim start="``" end="``" oneline
             \ transparent keepend contained contains=@NoSpell
 syntax region pythonVerbatim start="`" end="`" oneline
             \ transparent keepend contained contains=@NoSpell
+syntax region pythonVerbatim start=":" end=":" oneline
+            \ transparent keepend contained contains=@NoSpell
 syntax region pythonVerbatim start="<" end=">" oneline
             \ transparent keepend contained contains=@NoSpell
 
