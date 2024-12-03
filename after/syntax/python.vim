@@ -14,25 +14,37 @@ syntax match pythonConditional '^\s*\zs\(match\|case\)\ze.*:'
 
 " Clear out the default string patterns.
 syntax clear pythonString
+syntax clear pythonComment
 
 " Don't spell check special characters within strings.
 syntax match pythonSpecialString "%[^'" ]" contained
 syntax match pythonSpecialString "\\." contained
 
-" Include the quotes in the region matched by pythonString.
-syntax region pythonString start='f\=u\=r\=b\="' skip='\\"' end='"' oneline
-            \ contains=pythonEscape,pythonSpecialString,Spell
+" Include the quotes in the region matched by pythonString.  Note the negative 
+" lookahead (\@!), which is important to avoid matching what should be 
+" triple-quoted strings.
+syntax region pythonString start='[furb]*"\(""\)\@!' skip='\\"' end='"' oneline
+            \ contains=pythonEscape,pythonSpecialString,@Spell
 
 " Only do spell checking in double-quoted strings.
-syntax region pythonString start="f\=u\=r\=b\='" skip="\\'" end="'" oneline
+syntax region pythonString start="[furb]*'\(''\)\@!" skip="\\'" end="'" oneline
             \ contains=pythonEscape,pythonSpecialString,@NoSpell
 
-" Match triple-quoted strings.  These are distinguised from comments either in 
-" being preceded by non-whitespace, or by ending with a backslash.
-syntax region pythonString start='f\=u\=r\=b\="""\\' start='\S\s*\zsf\=u\=r\=b\="""' end='"""'
-            \ contains=pythonEscape,pythonSpecialString,Spell
-syntax region pythonString start="f\=u\=r\=b\='''\\" start="\S\s*\zsf\=u\=r\=b\='''" end="'''"
+" Match triple-quoted strings with backslashes after the third quote.  The 
+" backslash is useful for getting rid of the first newline, and also making the 
+" start/end tokens distinguishable.  Note that raw-strings cannot contain 
+" line-continuing backslashes, so the 'r' prefix is not matched.
+syntax region pythonString start='[fub]*"""\\' end='"""'
+            \ contains=pythonEscape,pythonSpecialString,@Spell
+syntax region pythonString start="[fub]*'''\\" end="'''"
             \ contains=pythonEscape,pythonSpecialString,@NoSpell
+
+" Add a special rule for any string with a leading character, because this also 
+" makes the start/end tokens distinguishable.
+syntax region pythonString start='[furb]\+"""' end='"""'
+      \ contains=pythonEscape,pythonSpecialString,@Spell
+syntax region pythonString start="[furb]\+'''" end="'''"
+      \ contains=pythonEscape,pythonSpecialString,@NoSpell
 
 " Recognize some restructured text inside comments.
 syntax region pythonVerbatim start="``" end="``" oneline
@@ -47,11 +59,11 @@ syntax region pythonVerbatim start="<" end=">" oneline
 " Match docstrings as comments, rather than strings.
 syntax match pythonFoldHint "[:[{(] \zs#$"
 syntax match pythonFoldHint "^@.*\zs#$"
-syntax match pythonComment "#.\+$"
+syntax match pythonComment "#.*$"
             \ contains=pythonVerbatim,pythonAcronym,@Spell
-syntax region pythonComment start='^ *"""' end='"""$'
+syntax region pythonComment start='^ *r\="""$' end='"""$'
             \ keepend contains=pythonVerbatim,pythonAcronym,@Spell
-syntax region pythonComment start="^ *'''" end="'''$"
+syntax region pythonComment start="^ *r\='''$" end="'''$"
             \ keepend contains=pythonVerbatim,pythonAcronym,@NoSpell
 
 " Recognize the magic comments that I tend to put in files.
