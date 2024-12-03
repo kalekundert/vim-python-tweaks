@@ -27,10 +27,11 @@ syntax region pythonString start='f\=u\=r\=b\="' skip='\\"' end='"' oneline
 syntax region pythonString start="f\=u\=r\=b\='" skip="\\'" end="'" oneline
             \ contains=pythonEscape,pythonSpecialString,@NoSpell
 
-" Match triple-quoted strings with backslashes after the third quote.
-syntax region pythonString start='f\=u\=r\=b\="""\\' end='"""'
+" Match triple-quoted strings.  These are distinguised from comments either in 
+" being preceded by non-whitespace, or by ending with a backslash.
+syntax region pythonString start='f\=u\=r\=b\="""\\' start='\S\s*\zsf\=u\=r\=b\="""' end='"""'
             \ contains=pythonEscape,pythonSpecialString,Spell
-syntax region pythonString start="f\=u\=r\=b\='''\\" end="'''"
+syntax region pythonString start="f\=u\=r\=b\='''\\" start="\S\s*\zsf\=u\=r\=b\='''" end="'''"
             \ contains=pythonEscape,pythonSpecialString,@NoSpell
 
 " Recognize some restructured text inside comments.
