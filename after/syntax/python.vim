@@ -78,6 +78,19 @@ syntax match pythonMagicComment "# pragma: no cover"
 syntax clear pythonDecorator
 syntax match pythonDecorator "^\s*@.*$" contains=pythonComment,pythonFoldHint
 
+" Don't highlight attribute names (e.g. 'obj.type'), even if they happen to
+" match a soft keyword like 'type'.  This must come after the soft keyword
+" definitions, because the last-defined pattern wins when two match at the same
+" position.
+syntax match pythonAttribute "\(\.\s*\)\@<=\h\w*" transparent contains=NONE
+
+" The soft keyword 'type' is only special at the start of a type alias 
+" statement ('type X = int', 'type X[T] = list[T]').  Everywhere else it's an 
+" ordinary name (e.g. a variable called 'type'), so make it plain, then 
+" re-highlight it in the one place where it's a keyword.
+syntax match pythonTypeName "\<type\>" transparent contains=NONE
+syntax match pythonStatement "^\s*\zstype\ze\s\+\h\w*\s*[=\[]" nextgroup=pythonType skipwhite
+
 " Don't highlight the exception base class.
 syntax keyword pythonExceptionBaseClass Exception
 
